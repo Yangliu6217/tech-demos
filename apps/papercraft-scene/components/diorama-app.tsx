@@ -92,9 +92,10 @@ export function DioramaApp() {
             pressed={state.lighting === "night"}
             onPressedChange={() => setState((current) => toggleLighting(current))}
             variant="outline"
+            size="sm"
             aria-label="切换昼夜"
           >
-            {state.lighting === "night" ? "夜色" : "日光"}
+            {state.lighting === "night" ? "开日光" : "开夜灯"}
           </Toggle>
           <Button
             size="sm"

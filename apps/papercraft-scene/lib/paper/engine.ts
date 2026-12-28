@@ -55,7 +55,7 @@ type EngineInternal = {
   fill: THREE.DirectionalLight;
   hemi: THREE.HemisphereLight;
   lamps: THREE.PointLight[];
-  lanternMats: THREE.MeshLambertMaterial[];
+  lanternMats: Array<{ id: string; mat: THREE.MeshLambertMaterial }>;
   particles: THREE.Points;
   particleVel: Float32Array;
   themeId: string;
@@ -182,9 +182,9 @@ function applyLighting(
     lamp.intensity = lampOn ? rig.lampIntensity : 0;
     lamp.color = hex(rig.lamp);
   }
-  for (const mat of internal.lanternMats) {
-    mat.emissive = hex("#ffc45a");
-    mat.emissiveIntensity = lampOn ? rig.glow : 0.12;
+  for (const item of internal.lanternMats) {
+    item.mat.emissive = hex("#ffc45a");
+    item.mat.emissiveIntensity = lampOn ? rig.glow : 0.18;
   }
 }
 
@@ -402,7 +402,7 @@ function buildWorld(internal: EngineInternal, state: SceneState) {
     lamp.traverse((child) => {
       const mesh = child as THREE.Mesh;
       if (mesh.isMesh && mesh.material instanceof THREE.MeshLambertMaterial && mesh.material.map) {
-        internal.lanternMats.push(mesh.material);
+        internal.lanternMats.push({ id, mat: mesh.material });
       }
     });
   });
@@ -459,12 +459,29 @@ function stepFolds(internal: EngineInternal, dt: number, time: number) {
       } else if (reaction.kind === "hop") {
         item.hinge.position.y = Math.abs(Math.sin(time * 10)) * 0.28 * life;
       } else if (reaction.kind === "glow") {
-        extra += Math.sin(time * 8) * 0.04 * life;
+        extra += Math.sin(time * 12) * 0.1 * life;
+        item.hinge.position.y = Math.abs(Math.sin(time * 9)) * 0.16 * life;
       }
     } else {
       item.hinge.position.y = 0;
     }
     item.hinge.rotation.z = extra;
+  }
+
+  const theme = getTheme(internal.state.themeId);
+  const rig = lightingFor(theme.id, internal.state.lighting);
+  const lampOn =
+    lanternsLit(theme.id, internal.state.lighting) ||
+    internal.state.lighting === "night";
+  const baseGlow = lampOn ? rig.glow : 0.18;
+  for (const item of internal.lanternMats) {
+    const reaction = activeReaction(internal.state, item.id);
+    if (reaction?.kind === "glow") {
+      const life = reaction.remaining / 1.15;
+      item.mat.emissiveIntensity = 0.4 + 1.8 * life;
+    } else {
+      item.mat.emissiveIntensity = baseGlow;
+    }
   }
 }
 
