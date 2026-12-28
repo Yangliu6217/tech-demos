@@ -40,7 +40,7 @@
 - **Bun**：运行时 / 包管理 / 脚本与测试一把梭。
 - **Next.js（App Router, TypeScript）**：官方脚手架，单仓库内自包含前端。
 - **Tailwind CSS**：快速做出干净克制的工作室排版。
-- **shadcn/ui（最小集：button、card、slider、badge、separator、sonner）**：高质感无头组件按需复制进仓库。
+- **shadcn/ui（最小集：button、card、slider、badge、sonner）**：高质感无头组件按需复制进仓库。
 - **`motion`（`motion/react`）**：弹簧、`layoutId`、MotionValue 是本演示的核心物理层。
 - **Motion Primitives 组件模式**：Morphing Dialog、Dock、Sliding Number、Animated Background 的交互语义来自 motion-primitives.com，按演示需要内嵌实现。
 

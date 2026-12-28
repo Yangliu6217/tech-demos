@@ -38,7 +38,7 @@
 - **Bun**：运行时 / 包管理 / 脚本与测试一体，符合仓库默认。
 - **Next.js（App Router, TypeScript）**：官方脚手架即可得到可运行的前端应用，客户端组件足够承载 WebGL/指针动效。
 - **Tailwind CSS**：快速做出克制的工作室排版，无需维护大份 CSS。
-- **shadcn/ui（最小集：button、input、slider、tabs、card、badge、separator、sonner、label、toggle）**：高质感控件按需复制进仓库。
+- **shadcn/ui（最小集：button、input、slider、badge、separator、sonner、label、switch）**：高质感控件按需复制进仓库。
 - **React Bits 官方 registry（`@react-bits/*-TS-TW`）**：用 shadcn CLI 安装真实组件源码，避免手写仿制品。
 - **`motion`**：BlurText 官方依赖，用于模糊入场动画。
 
