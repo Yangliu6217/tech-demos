@@ -46,6 +46,47 @@ function skipBlockComment(source: string, i: number): number {
   return end === -1 ? source.length : end + 2;
 }
 
+function previousSignificant(source: string, i: number): string {
+  let j = i - 1;
+  while (j >= 0 && /\s/.test(source[j])) j -= 1;
+  return j >= 0 ? source[j] : "";
+}
+
+function startsRegex(source: string, i: number): boolean {
+  if (source[i] !== "/" || source[i + 1] === "/" || source[i + 1] === "*") return false;
+  const prev = previousSignificant(source, i);
+  return prev === "" || "([{,;:=!&|?~^%*+-".includes(prev);
+}
+
+function skipRegex(source: string, i: number): number {
+  i += 1;
+  let inClass = false;
+  while (i < source.length) {
+    const ch = source[i];
+    if (ch === "\\") {
+      i += 2;
+      continue;
+    }
+    if (ch === "[" && !inClass) {
+      inClass = true;
+      i += 1;
+      continue;
+    }
+    if (ch === "]" && inClass) {
+      inClass = false;
+      i += 1;
+      continue;
+    }
+    if (ch === "/" && !inClass) {
+      i += 1;
+      while (i < source.length && /[a-z]/i.test(source[i])) i += 1;
+      return i;
+    }
+    i += 1;
+  }
+  return i;
+}
+
 type Frame = { kind: "try" | "block"; depth: number };
 
 function isHandled(source: string, callIndex: number): boolean {
@@ -64,6 +105,10 @@ function isHandled(source: string, callIndex: number): boolean {
     }
     if (ch === "/" && source[i + 1] === "*") {
       i = skipBlockComment(source, i);
+      continue;
+    }
+    if (startsRegex(source, i)) {
+      i = skipRegex(source, i);
       continue;
     }
     if (source.startsWith("try", i) && !/[A-Za-z0-9_$]/.test(source[i - 1] ?? "") && !/[A-Za-z0-9_$]/.test(source[i + 3] ?? "")) {
