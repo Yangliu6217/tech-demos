@@ -33,6 +33,7 @@ export function TasteSwitcher() {
     accentId: theme.defaultAccentId,
   });
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
 
   const tokens = useMemo(() => applyTweaks(theme, tweaks), [theme, tweaks]);
   const markdown = useMemo(() => generateDesignMd(theme, tweaks), [theme, tweaks]);
@@ -45,12 +46,19 @@ export function TasteSwitcher() {
       accentId: next.defaultAccentId,
     });
     setCopied(false);
+    setCopyError(null);
   }
 
   async function copyMarkdown() {
-    await navigator.clipboard.writeText(markdown);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setCopied(true);
+      setCopyError(null);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+      setCopyError("复制失败，请手动选择下方文本");
+    }
   }
 
   function downloadMarkdown() {
@@ -257,6 +265,11 @@ export function TasteSwitcher() {
                   下载 .md
                 </Button>
               </div>
+              {copyError ? (
+                <p className="text-sm text-red-700" role="alert">
+                  {copyError}
+                </p>
+              ) : null}
 
               <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-stone-950 p-3 text-[11px] leading-5 text-stone-100">
                 {markdown}
