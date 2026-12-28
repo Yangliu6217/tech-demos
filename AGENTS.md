@@ -34,6 +34,10 @@ Every demo PR **MUST** attach **BOTH**:
 
 This is not optional. Screenshot alone or video alone is not enough.
 
+## Automated checks
+
+GitHub Actions runs `scripts/check-agents-rules.ts` on every pull request. That check enforces kebab-case app folders, `package.json` with `scripts.dev`, `bunfig.toml` with `minimumReleaseAge = 259200`, and a non-empty `PLAN.md`. CI also runs `bun install`, `bun test`, `bun run lint`, and `bun run build` in every app.
+
 ## Cloudflare preview deploys
 
 Use **one** Cloudflare Pages project for the whole repo, with a path per `apps/<slug>/`. Do not create a Pages project per demo.
